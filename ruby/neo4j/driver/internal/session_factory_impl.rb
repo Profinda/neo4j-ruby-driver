@@ -10,6 +10,7 @@ module Neo4j::Driver
         @retry_logic = retry_logic
         @logger = config[:logger]
         @default_fetch_size = config[:fetch_size]
+        @default_database = config[:database]
       end
 
       def new_instance(fetch_size: @default_fetch_size, default_access_mode: AccessMode::WRITE, **config)
@@ -20,7 +21,8 @@ module Neo4j::Driver
       private
 
       def parse_database_name(config)
-        config[:database]&.then(&DatabaseNameUtil.method(:database)) || DatabaseNameUtil.default_database
+        (config[:database] || @default_database)&.then(&DatabaseNameUtil.method(:database)) ||
+          DatabaseNameUtil.default_database
       end
 
       def create_session(database_name, mode, bookmark_holder, fetch_size, impersonated_user)
